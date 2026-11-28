@@ -1,0 +1,16 @@
+set,model,MAE,RMSE,NASA score
+"validation, all rows (vs RUL_capped)",Random Forest,7.63517501583491,10.984785470439219,8484.83597392578
+"validation, all rows (vs RUL_capped)",XGBoost,7.135328769683838,10.611845602431453,8193.241392183969
+"validation, all rows (vs RUL_capped)",LSTM,10.17334270477295,12.95533591844556,11049.655724829106
+"validation, all rows (vs RUL_capped)",naive: median life - cycle (capped),20.914250614250616,29.529825009819568,126507.29764758707
+"validation, all rows (vs RUL_capped)",naive: mean capped RUL,36.929802663876686,41.72082538935907,1285855.8101210925
+"validation, one cut per engine (vs RUL_capped)",Random Forest,8.905764951714943,13.018185998296664,69.20761163882702
+"validation, one cut per engine (vs RUL_capped)",XGBoost,6.7870588302612305,10.602571758449287,44.242021595768236
+"validation, one cut per engine (vs RUL_capped)",LSTM,10.441855430603027,13.144600900632703,47.170707368254114
+"validation, one cut per engine (vs RUL_capped)",naive: median life - cycle (capped),26.75,34.17089404741995,1091.813839460247
+"validation, one cut per engine (vs RUL_capped)",naive: mean capped RUL,37.733527564760585,41.78982851429902,5550.79071114345
+"test, last cycle (vs true RUL)",Random Forest,9.799839377566878,13.782290626682805,260.682313045136
+"test, last cycle (vs true RUL)",XGBoost,9.474934577941895,12.704442029858653,204.08867714606154
+"test, last cycle (vs true RUL)",LSTM,12.065268516540527,16.236275379026857,468.76207391267144
+"test, last cycle (vs true RUL)",naive: median life - cycle (capped),28.32,37.77803594683027,25970.4084954557
+"test, last cycle (vs true RUL)",naive: mean capped RUL,35.9,43.10123174689181,34053.00535417102
