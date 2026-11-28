@@ -1,4 +1,4 @@
-# app/ (Milestone 4)
+# app/
 
 Reserved for the prediction service and the dashboard:
 
@@ -6,5 +6,3 @@ Reserved for the prediction service and the dashboard:
   the notebook (section 34) already checks that this class reproduces the notebook predictions from raw sensor readings.
 - `dashboard.py`: Streamlit dashboard with the cycle-by-cycle replay of a test engine.
 - `Dockerfile` / `docker-compose.yml`: local container deployment.
-
-Uncomment the Milestone 4 packages in `requirements.txt` before building it.
