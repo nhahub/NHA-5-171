@@ -7,7 +7,7 @@ it predicts whether the engine will fail within the next **30 operating cycles**
 
 ## Highlights
 
-| | Result (reference run) |
+| | Result |
 |---|---|
 | Final model | Tuned **XGBoost** classifier, 138 engineered features, alert threshold 0.31 |
 | Official test set (100 engines, last cycle) | **24 of 25** failing engines caught (recall 0.96), 2 false alarms among 75 healthy engines (precision 0.92), **F1 0.941**, ROC-AUC 0.994 |
