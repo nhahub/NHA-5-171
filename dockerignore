@@ -1,0 +1,45 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python and testing caches
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+**/.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# Runtime data and MLflow artifacts
+runtime/
+runtime_backup/
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+# Git and IDE settings
+.git/
+.vscode/
+.idea/
+
+# Environment variables and credentials
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Development notebooks and documentation
+notebook/
+documents/
+proposal/
+docs/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Compressed archives
+*.zip
+*.rar
