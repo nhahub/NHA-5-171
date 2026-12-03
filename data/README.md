@@ -97,4 +97,4 @@ Automated retraining was validated separately using the NASA C-MAPSS FD003 datas
 
 This experiment demonstrates automated retraining with a separate simulated dataset. Retraining with newly collected industrial sensor data has not been demonstrated.
 
-For further details, see the [Monitoring and Retraining Guide](../deplyment/MONITORING_AND_RETRAINING.md).
+For further details, see the [Monitoring and Retraining Guide](../deployment/MONITORING_AND_RETRAINING.md).
