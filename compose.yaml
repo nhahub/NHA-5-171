@@ -1,0 +1,134 @@
+name: predictive-maintenance
+
+services:
+
+  # MLflow experiment tracking and model registry
+  mlflow:
+    image: predictive-maintenance:local
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    command:
+      - mlflow
+      - server
+      - --backend-store-uri
+      - sqlite:////app/runtime/mlflow.db
+      - --artifacts-destination
+      - /app/runtime/mlartifacts
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      - --allowed-hosts
+      - "mlflow:5000,localhost:5000,127.0.0.1:5000"
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    volumes:
+      - ./runtime:/app/runtime
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=5)"
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+
+  # FastAPI prediction service
+  api:
+    image: predictive-maintenance:local
+
+    command:
+      - python
+      - -m
+      - uvicorn
+      - app.api:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      RUNTIME_DIR: /app/runtime
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - ./runtime:/app/runtime
+
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+
+  # Streamlit dashboard and sensor simulation
+  dashboard:
+    image: predictive-maintenance:local
+
+    command:
+      - python
+      - -m
+      - streamlit
+      - run
+      - app/dashboard.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+
+    environment:
+      API_URL: http://api:8000
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      RUNTIME_DIR: /app/runtime
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    volumes:
+      - ./runtime:/app/runtime
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+
+  # Automated retraining scheduler
+  retraining:
+    image: predictive-maintenance:local
+
+    command:
+      - python
+      - -m
+      - deployment.retrain_scheduler
+
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      RUNTIME_DIR: /app/runtime
+      RETRAIN_INTERVAL_SECONDS: "60"
+
+    volumes:
+      - ./runtime:/app/runtime
+
+    depends_on:
+      mlflow:
+        condition: service_healthy

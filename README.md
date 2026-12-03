@@ -1,3 +1,4 @@
+
 # AI-Powered Predictive Maintenance for Industrial Equipment
 
 Machine-learning system that reads the sensor history of a turbofan engine and gives an **early warning of failure**:
@@ -15,6 +16,8 @@ it predicts whether the engine will fail within the next **30 operating cycles**
 | Warning time | On the validation engines every engine is alerted before failure, the first alert at a median of 32.5 cycles before failure |
 | RUL regression (secondary) | XGBoost: test MAE 9.5 and RMSE 12.7 cycles, about 3x better than the best rule that uses no sensor data (RMSE 37.8) |
 | Leakage control | Engine-grouped cross-validation, features proven to use only past readings, thresholds chosen on out-of-fold predictions, test set used once |
+| Deployment | Dockerized FastAPI prediction service and interactive Streamlit dashboard with live sensor replay |
+| MLOps | MLflow experiment tracking, model registry, champion version management, monitoring and automated retraining |
 
 ## Repository structure
 
@@ -23,8 +26,10 @@ predictive-maintenance/
 ├── data/
 │   ├── raw/                  original C-MAPSS FD001 files (see data/README.md)
 │   └── processed/            cleaned + engineered data written by the notebook
+|   └── experimental/
+|     └── FD003/              FD003 retraining dataset
 ├── notebook/
-│   └── predictive_maintenance_milestones_1_3.ipynb    EDA, analysis, modelling, evaluation
+│   └── AI-powered_predictive_maintenance.ipynb    EDA, analysis, modelling, evaluation
 ├── src/                      reusable pipeline code
 │   ├── config.py             constants (seed, 30-cycle horizon, RUL cap, feature windows, column names)
 │   ├── data.py               loading and cleaning
@@ -33,30 +38,106 @@ predictive-maintenance/
 │   ├── evaluation.py         metrics, alert-threshold selection, NASA score
 │   └── predictor.py          FailurePredictor: raw sensor history -> probability, alert, RUL
 ├── models/                   saved models and model_config.json (created by the notebook)
-├── app/                      API and dashboard (Milestone 4)
+├── app/                      API, dashboard and live sensor simulation
+├── deployment/               MLflow, inference, monitoring, retraining and model version management
+├── docs/                     deployment and MLOps documentation
 ├── tests/                    automated tests (pytest)
 ├── reports/
 │   ├── figures/              figures produced by the notebook (shown below)
-│   └── tables/               result tables produced by the notebook (CSV)
-├── requirements.txt
+│   ├── tables/               result tables produced by the notebook (CSV)
+│   ├── benchmarks/
+│   └── retraining/             Retraining logs and screenshots
+├── runtime/                  generated databases, logs and artifacts (excluded from Git)
+├── requirements.txt          development dependencies
+├── requirements-lock.txt     pinned Windows development dependencies
+├── requirements-docker.txt   CPU-only deployment dependencies
+├── requirements-docker-lock.txt    recorded Docker dependency versions
+├── Dockerfile
+├── compose.yaml
+├── .gitignore
+├── .dockerignore
 └── README.md
 ```
 
 ## Quick start
 
+### Prerequisites
+
+- Python 3.12
+- Git
+- Docker Desktop with Docker Compose
+
+### Environment setup
+
 ```bash
 git clone <repository-url>
 cd predictive-maintenance
 python -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate            # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-lock.txt
 ```
 
+Ensure that `train_FD001.txt`, `test_FD001.txt` and `RUL_FD001.txt` are available in `data/raw/`
+(see [data/README.md](data/README.md)), together with the processed datasets, saved models and evaluation tables.
+
+### Deploy the application
+
+Run the following commands from the project root.
+
+1. Build the deployment image and start the MLflow tracking server:
+
+   ```bash
+   docker compose up -d --build mlflow
+   ```
+
+2. Check that the MLflow service is healthy:
+
+   ```bash
+   docker compose ps
+   ```
+
+3. Initialize MLflow with the saved evaluation results and selected classifier:
+
+   ```bash
+   python -m deployment.bootstrap_mlflow
+   ```
+
+   The initialization script imports historical evaluation results without repeating completed imports,
+   registers the selected classifier on a fresh installation and preserves an existing champion model.
+
+4. Start the remaining services:
+
+   ```bash
+   docker compose up -d
+   ```
+
+5. Check the running services:
+
+   ```bash
+   docker compose ps
+   ```
+
+### Application access
+
+| Service | Address |
+|---|---|
+| Streamlit dashboard | http://localhost:8501 |
+| FastAPI interactive documentation | http://localhost:8000/docs |
+| FastAPI health check | http://localhost:8000/health |
+| MLflow experiment tracking and model registry | http://localhost:5000 |
+| Automated retraining scheduler | Internal Docker service |
+
+The application uses the saved models, so rerunning the training notebook is not required for deployment.
+
+### Reproduce model development
+
+To reproduce the original machine learning experiments:
+
 1. Put `train_FD001.txt`, `test_FD001.txt` and `RUL_FD001.txt` into `data/raw/` (see `data/README.md`).
-2. Open `notebook/predictive_maintenance_milestones_1_3.ipynb` with Jupyter and **Run All**.
+2. Open `notebook/AI-powered_predictive_maintenance.ipynb` with Jupyter and **Run All**.
    A full run takes about an hour on a laptop CPU (the LSTM grid search and the Random Forest search dominate).
    Set `QUICK_RUN = True` in the setup cell for a ~10 minute smoke test with small searches.
-3. Run the tests: `pytest` (the model test is skipped until step 2 has created `models/`).
+3. Initialize MLflow and run the tests using the instructions above.
 
 Predicting from raw sensor readings after the notebook has run:
 
@@ -167,19 +248,178 @@ The rolling means carry most of the model importance; sensors 17, 3, 11, 15 and 
 XGBoost reaches MAE 9.5 and RMSE 12.7 cycles on the test engines (NASA score 204), against RMSE 37.8 for the best
 rule that uses no sensor data.
 
+## Deployment and MLOps
+
+### 1. System architecture
+
+The selected classification and regression models are integrated into a local, Dockerized predictive maintenance
+system that reuses the original data-processing and feature engineering pipeline.
+
+```
+Recorded FD001 Sensor Data
+            |
+     Streamlit Dashboard
+            |
+       FastAPI Service <---------- MLflow Model Registry
+            |                              |
+     Feature Engineering             Champion Model
+            |
+   XGBoost Classification + RUL
+            |
+     Predictions and Alerts
+            |
+     SQLite Prediction Logs
+            |
+     System Monitoring Dashboard
+```
+
+The application consists of four Docker services:
+
+| Service | Responsibility |
+|---|---|
+| `mlflow` | Experiment tracking, model artifacts and model registry |
+| `api` | Sensor history validation, feature engineering and model inference |
+| `dashboard` | Predictions, maintenance alerts, sensor replay and system monitoring |
+| `retraining` | Periodic checks for new labelled data, candidate training and model promotion |
+
+The services share a persistent `runtime/` directory for databases, prediction logs, model artifacts and retraining data.
+
+### 2. Prediction API
+
+FastAPI provides the following endpoints:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | API and model status |
+| POST | `/predict` | Predict failure risk and remaining useful life from engine sensor history |
+| GET | `/docs` | Interactive API documentation |
+
+The API applies the original causal feature engineering pipeline to raw sensor histories and generates:
+
+- Failure probability within the next 30 operating cycles.
+- Predicted failure class and maintenance alert.
+- Maintenance recommendation.
+- Estimated remaining useful life.
+- Model identification and version information.
+
+### 3. Interactive dashboard and sensor simulation
+
+The Streamlit dashboard presents failure risk, remaining useful life, maintenance recommendations and sensor trends.
+
+The live sensor simulation replays recorded FD001 test-engine readings cycle by cycle, allowing users to observe
+how predictions change as additional sensor observations become available.
+
+The replay demonstrates the behaviour of a live prediction system without requiring physical industrial IoT equipment.
+
+### 4. MLflow experiment tracking and model registry
+
+MLflow stores historical classification and RUL evaluation results, model parameters, metrics and artifacts.
+
+| Setting | Value |
+|---|---|
+| Experiment | `predictive-maintenance-fd001` |
+| Registered classifier | `fd001-failure-30-xgboost` |
+| Production model alias | `champion` |
+| Initial model | Tuned XGBoost classifier |
+| Classification threshold | 0.31 |
+| Failure prediction horizon | 30 cycles |
+| Number of engineered features | 138 |
+
+The FastAPI service uses the registered champion classifier together with the saved XGBoost RUL regression model.
+
+The bootstrap script supports initialization on a fresh installation while preserving existing MLflow records and
+the champion alias.
+
+### 5. Monitoring
+
+Prediction requests are logged in SQLite and displayed through the System Monitoring dashboard.
+
+The monitoring implementation includes:
+
+- API request counts, HTTP response status and success rates.
+- Average and percentile-based response latency.
+- Failure probabilities and maintenance alert rates.
+- Sensor range checks against the original training data.
+- Distribution drift detection using the Kolmogorov-Smirnov statistic.
+- Monitoring alerts for detected data-quality and distribution changes.
+
+Automated tests use a separate temporary prediction database to avoid contaminating operational monitoring records.
+
+### 6. Automated retraining and model lifecycle
+
+The retraining scheduler periodically checks `runtime/incoming/` for new labelled engine histories.
+
+The workflow validates incoming data, applies the original feature engineering and failure target, separates new engines
+into training and evaluation partitions, trains an XGBoost candidate and compares it with the existing champion.
+
+A candidate qualifies for promotion only when it improves the F1-score, achieves the minimum recall target of 0.85
+and does not reduce recall relative to the current champion.
+
+MLflow manages candidate versions and the champion alias. The inference service periodically checks for approved
+model updates, and rollback functionality allows a previous registered model version to be restored.
+
+The RUL regression model remains unchanged during classifier retraining.
+
+Automated retraining was successfully validated using NASA C-MAPSS FD003 simulated data. The scheduler detected and processed 100 labelled engine histories, trained an XGBoost candidate, and registered version 2 in MLflow. F1-score improved from 0.9033 to 0.9489, and recall increased from 0.8634 to 0.9774 on held-out FD003 data. Version 2 was automatically promoted and activated by the API. Rollback to version 1 and subsequent restoration of version 2 were also verified.
+
+## Testing
+
+Run the complete development test suite from the project root with MLflow running and the champion model registered:
+
+```bash
+python -m pytest -q
+```
+
+Run the deployment-compatible tests inside the Docker environment:
+
+```bash
+docker compose exec api python -m pytest -q --ignore=tests/test_models.py --ignore=tests/test_predictor.py --ignore=tests/test_model_integration.py
+```
+Tests requiring TensorFlow or the original multi-model prediction pipeline are executed in the Windows development environment.
+
+The Windows development environment includes TensorFlow for offline LSTM development. TensorFlow is excluded
+from the CPU-only deployment image because the deployed classification and regression models use XGBoost.
+
+The automated tests cover data loading, preprocessing, causal feature engineering, model evaluation,
+prediction API validation, model integration, monitoring and retraining logic.
+
 ## Reproducibility
 
 - One seed (`SEED = 42`, `src/config.py`) drives every random operation. Tree-model results reproduce with the same library versions; the LSTM can differ slightly between machines.
-- The reference run used Python 3.12, NumPy 2.4 and pandas 3.0. `requirements.txt` gives minimum versions; for a stricter setup run `pip freeze > requirements.lock` after a successful run.
-- `tests/` checks the data loader, the cleaning rules, that features never use future readings, the LSTM sequence builder, the threshold logic and (after the notebook has run) the predictor.
+- The reference run used Python 3.12, NumPy 2.4 and pandas 3.0. The development environment uses Python 3.12.10, with dependencies recorded in `requirements.txt` and pinned versions in `requirements-lock.txt`.
+- The CPU-only Docker environment uses `requirements-docker.txt`, with installed dependency versions recorded in `requirements-docker-lock.txt`.
+- `tests/` checks the data loader, the cleaning rules, that features never use future readings, the LSTM sequence builder, the threshold logic and the predictor.
+- MLflow initialization reuses the saved evaluation results and selected classifier without requiring model retraining.
+- Runtime databases, logs and model artifacts are generated locally and excluded from version control.
 
 ## Limitations
 
-- FD001 is simulated data with a single operating condition and a single fault mode; performance on real equipment, or on the other C-MAPSS subsets (FD002-FD004), is not demonstrated.
+- FD001 is simulated data with a single operating condition and a single fault mode. Automated retraining was validated using the separate FD003 dataset, but performance on real equipment or the FD002 and FD004 subsets has not been demonstrated.
 - The test set has only 100 engines, so test metrics carry wide confidence intervals (see Highlights).
 - The 30-cycle label is a sharp boundary on a continuous process: most remaining errors are engines a few cycles either side of it.
 - The first alert comes about 32 cycles before failure on average; the model gives timely warning, not early warning.
 - `cycle` improves cross-validation slightly but gets almost no model importance, so its benefit should be re-checked on other engines.
+- The live sensor stream is simulated using recorded FD001 readings rather than a physical industrial IoT connection.
+- Operational monitoring tracks API reliability, prediction behaviour, sensor ranges and data drift. Live classification performance requires confirmed failure outcomes and prediction-outcome matching.
+- Historical monitoring records may include earlier automated test requests.
+- Automated retraining, model registration, promotion, API activation, rollback and restoration were successfully validated using labelled simulated FD003 data. Retraining with newly collected industrial sensor data has not been demonstrated.
+- The application targets local Docker deployment rather than a production-scale industrial infrastructure.
+
+## Technical documentation
+
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [MLOps Report](docs/MLOPS_REPORT.md)
+- [Monitoring and Retraining Guide](docs/MONITORING_AND_RETRAINING.md)
+- [Application Documentation](app/README.md)
+- [Dataset Documentation](data/README.md)
+
+## Stopping the application
+
+```bash
+docker compose down
+```
+
+The contents of `runtime/` are preserved when the Docker services are stopped or removed.
 
 ## Team
 
@@ -196,7 +436,7 @@ rule that uses no sensor data.
 - [x] Milestone 1: data collection, exploration, preprocessing
 - [x] Milestone 2: advanced analysis and feature engineering
 - [x] Milestone 3: model development and optimisation
-- [ ] Milestone 4: FastAPI service, Streamlit dashboard with live replay, MLflow tracking, Docker, drift monitoring (`app/`)
+- [x] Milestone 4: FastAPI service, Streamlit dashboard with live replay, MLflow tracking, Docker, drift monitoring and automated retraining
 - [ ] Milestone 5: final report and presentation (`reports/`)
 
 ## Data citation
