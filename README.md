@@ -406,10 +406,10 @@ prediction API validation, model integration, monitoring and retraining logic.
 
 ## Technical documentation
 
-- [Dataset Exploration Report](reports/1.Dataset_Exploration_Report)
-- [Advanced Analysis Report](reports/2.Advanced_Analysis_Report)
-- [Model Evaluation Report](reports/3.Model_Evaluation_Report)
-- [MLOps Report](reports/4.MLOps_Report)
+- [Dataset Exploration Report](reports/1.Dataset_Exploration_Report.pdf)
+- [Advanced Analysis Report](reports/2.Advanced_Analysis_Report.pdf)
+- [Model Evaluation Report](reports/3.Model_Evaluation_Report.pdf)
+- [MLOps Report](reports/4.MLOps_Report.pdf)
 - [Deployment Guide](deployment/DEPLOYMENT.md)
 - [Monitoring and Retraining Guide](deployment/MONITORING_AND_RETRAINING.md)
 - [Application Documentation](app/README.md)
