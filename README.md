@@ -40,13 +40,12 @@ predictive-maintenance/
 ├── models/                   saved models and model_config.json (created by the notebook)
 ├── app/                      API, dashboard and live sensor simulation
 ├── deployment/               MLflow, inference, monitoring, retraining and model version management
-├── docs/                     deployment and MLOps documentation
 ├── tests/                    automated tests (pytest)
 ├── reports/
 │   ├── figures/              figures produced by the notebook (shown below)
 │   ├── tables/               result tables produced by the notebook (CSV)
 │   ├── benchmarks/
-│   └── retraining/             Retraining logs and screenshots
+│   └── retraining/           retraining logs and screenshots
 ├── runtime/                  generated databases, logs and artifacts (excluded from Git)
 ├── requirements.txt          development dependencies
 ├── requirements-lock.txt     pinned Windows development dependencies
@@ -407,9 +406,12 @@ prediction API validation, model integration, monitoring and retraining logic.
 
 ## Technical documentation
 
-- [Deployment Guide](docs/DEPLOYMENT.md)
-- [MLOps Report](docs/MLOPS_REPORT.md)
-- [Monitoring and Retraining Guide](docs/MONITORING_AND_RETRAINING.md)
+- [Dataset Exploration Report](reports/1.Dataset_Exploration_Report)
+- [Advanced Analysis Report](reports/2.Advanced_Analysis_Report)
+- [Model Evaluation Report](reports/3.Model_Evaluation_Report)
+- [MLOps Report](reports/4.MLOps_Report)
+- [Deployment Guide](deployment/DEPLOYMENT.md)
+- [Monitoring and Retraining Guide](deployment/MONITORING_AND_RETRAINING.md)
 - [Application Documentation](app/README.md)
 - [Dataset Documentation](data/README.md)
 
