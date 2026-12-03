@@ -42,7 +42,7 @@ it predicts whether the engine will fail within the next **30 operating cycles**
 ├── tests/                    automated tests (pytest)
 ├── reports/
 │   ├── figures/              figures produced by the notebook (shown below)
-│   ├── demo/                 figures showing Docker, pytest, dashboard UI, MLflow, monitoring
+│   ├── demo/                 figures showing Docker, pytest, dashboard UI, MLflow, monitoring (shown below)
 │   ├── tables/               result tables produced by the notebook (CSV)
 │   ├── benchmarks/
 │   └── retraining/           retraining logs and screenshots
