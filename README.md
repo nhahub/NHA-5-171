@@ -31,7 +31,7 @@ predictive-maintenance/
 ├── notebook/
 │   └── AI-powered_predictive_maintenance.ipynb    EDA, analysis, modelling, evaluation
 ├── src/                      reusable pipeline code
-│   ├── config.py             constants (seed, 30-cycle horizon, RUL cap, feature windows, column names)
+│   ├── config.py             constants (seed, 30-cycle horizon, RUL cap, feature windows, columns)
 │   ├── data.py               loading and cleaning
 │   ├── features.py           causal time-series feature engineering
 │   ├── models.py             LSTM sequence builder and architecture
