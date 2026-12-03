@@ -22,7 +22,6 @@ it predicts whether the engine will fail within the next **30 operating cycles**
 ## Repository structure
 
 ```
-predictive-maintenance/
 ├── data/
 │   ├── raw/                  original C-MAPSS FD001 files (see data/README.md)
 │   └── processed/            cleaned + engineered data written by the notebook
