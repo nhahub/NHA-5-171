@@ -68,5 +68,5 @@ instances on the same ports.
 
 ## Documentation
 
-See the [Deployment Guide](../docs/DEPLOYMENT.md) for
+See the [Deployment Guide](../deployment/DEPLOYMENT.md) for
 configuration, testing and deployment instructions.
