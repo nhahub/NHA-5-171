@@ -121,7 +121,7 @@ Run the following commands from the project root.
 | Service | Address |
 |---|---|
 | Streamlit dashboard | http://localhost:8501 |
-| FastAPI interactive documentation | http://localhost:8000/docs |
+| FastAPI interactive documentation | http://localhost:8000/deployment |
 | FastAPI health check | http://localhost:8000/health |
 | MLflow experiment tracking and model registry | http://localhost:5000 |
 | Automated retraining scheduler | Internal Docker service |
@@ -291,7 +291,10 @@ FastAPI provides the following endpoints:
 |---|---|---|
 | GET | `/health` | API and model status |
 | POST | `/predict` | Predict failure risk and remaining useful life from engine sensor history |
-| GET | `/docs` | Interactive API documentation |
+| GET | `/deployment` | Interactive API documentation |
+
+**Deployment and API Health Verification:**
+![Docker Services and Health Check](reports/demo/terminal_docker_stats_and_health.png)
 
 The API applies the original causal feature engineering pipeline to raw sensor histories and generates:
 
@@ -309,6 +312,15 @@ The live sensor simulation replays recorded FD001 test-engine readings cycle by 
 how predictions change as additional sensor observations become available.
 
 The replay demonstrates the behaviour of a live prediction system without requiring physical industrial IoT equipment.
+
+**Dashboard Overview (Low Risk):**
+![Dashboard Engine 027 Low Risk](reports/demo/dashboard_engine_027_low_risk.png)
+
+**Maintenance Alert Triggered (High Risk):**
+![Dashboard Engine 035 High Risk](reports/demo/dashboard_engine_035_high_risk.png)
+
+**Sensor Trend Analysis:**
+![Sensor Trends](reports/demo/dashboard_sensor_trends.png)
 
 ### 4. MLflow experiment tracking and model registry
 
@@ -329,6 +341,12 @@ The FastAPI service uses the registered champion classifier together with the sa
 The bootstrap script supports initialization on a fresh installation while preserving existing MLflow records and
 the champion alias.
 
+**MLflow Model Registry (Champion Alias):**
+![MLflow Model Registry](reports/demo/mlflow_model_registry.png)
+
+**MLflow Experiment Tracking (Versions):**
+![MLflow Experiments](reports/demo/mlflow_experiments_models_list.png)
+
 ### 5. Monitoring
 
 Prediction requests are logged in SQLite and displayed through the System Monitoring dashboard.
@@ -343,6 +361,15 @@ The monitoring implementation includes:
 - Monitoring alerts for detected data-quality and distribution changes.
 
 Automated tests use a separate temporary prediction database to avoid contaminating operational monitoring records.
+
+**System Monitoring Dashboard:**
+![Monitoring Overview](reports/demo/monitoring_service_overview.png)
+![API Latency and Outcomes](reports/demo/monitoring_api_latency_and_outcomes.png)
+![Request Logs](reports/demo/monitoring_request_logs_table.png)
+
+**Data Drift Detection (KS Statistic):**
+![Sensor Drift](reports/demo/monitoring_sensor_drift.png)
+![Sensor Drift Table](reports/demo/monitoring_sensor_drift_table.png)
 
 ### 6. Automated retraining and model lifecycle
 
@@ -360,6 +387,9 @@ model updates, and rollback functionality allows a previous registered model ver
 The RUL regression model remains unchanged during classifier retraining.
 
 Automated retraining was successfully validated using NASA C-MAPSS FD003 simulated data. The scheduler detected and processed 100 labelled engine histories, trained an XGBoost candidate, and registered version 2 in MLflow. F1-score improved from 0.9033 to 0.9489, and recall increased from 0.8634 to 0.9774 on held-out FD003 data. Version 2 was automatically promoted and activated by the API. Rollback to version 1 and subsequent restoration of version 2 were also verified.
+
+**Model Behavior and Failure Probability Distribution:**
+![Model Monitoring](reports/demo/monitoring_model_behavior.png)
 
 ## Testing
 
@@ -381,6 +411,12 @@ from the CPU-only deployment image because the deployed classification and regre
 
 The automated tests cover data loading, preprocessing, causal feature engineering, model evaluation,
 prediction API validation, model integration, monitoring and retraining logic.
+
+**Local Test Suite (49 passed):**
+![Local Pytest](reports/demo/terminal_pytest_local_results.png)
+
+**Docker Test Suite (39 passed):**
+![Docker Pytest](reports/demo/terminal_pytest_docker_results.png)
 
 ## Reproducibility
 
