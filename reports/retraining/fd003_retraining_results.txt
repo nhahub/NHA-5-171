@@ -1,0 +1,75 @@
+﻿retraining-1  | 2026-12-02 03:00:50,867 | INFO | Automated retraining scheduler started.
+retraining-1  | 2026-12-02 03:00:50,881 | INFO | No new labelled engine data available.
+retraining-1  | 2026-12-02 03:01:50,895 | INFO | Processing data batch: fd003_retraining.csv
+retraining-1  | 2026/12/02 03:01:55 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+retraining-1  | The git executable must be specified in one of the following ways:
+retraining-1  |     - be included in your $PATH
+retraining-1  |     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+retraining-1  |     - explicitly set via git.refresh(<full-path-to-git-executable>)
+retraining-1  | 
+retraining-1  | All git commands will error until this is rectified.
+retraining-1  | 
+retraining-1  | This initial message can be silenced or aggravated in the future by setting the
+retraining-1  | $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+retraining-1  |     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+retraining-1  |     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+retraining-1  |     - error|e|exception|raise|r|2: for a raised exception
+retraining-1  | 
+retraining-1  | Example:
+retraining-1  |     export GIT_PYTHON_REFRESH=quiet
+retraining-1  | 
+retraining-1  | 2026/12/02 03:01:55 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+retraining-1  | The git executable must be specified in one of the following ways:
+retraining-1  |     - be included in your $PATH
+retraining-1  |     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+retraining-1  |     - explicitly set via git.refresh(<full-path-to-git-executable>)
+retraining-1  | 
+retraining-1  | All git commands will error until this is rectified.
+retraining-1  | 
+retraining-1  | This initial message can be silenced or aggravated in the future by setting the
+retraining-1  | $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+retraining-1  |     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+retraining-1  |     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+retraining-1  |     - error|e|exception|raise|r|2: for a raised exception
+retraining-1  | 
+retraining-1  | Example:
+retraining-1  |     export GIT_PYTHON_REFRESH=quiet
+retraining-1  | 
+retraining-1  | 2026/12/02 03:01:55 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+retraining-1  | The git executable must be specified in one of the following ways:
+retraining-1  |     - be included in your $PATH
+retraining-1  |     - be set via $GIT_PYTHON_GIT_EXECUTABLE
+retraining-1  |     - explicitly set via git.refresh(<full-path-to-git-executable>)
+retraining-1  | 
+retraining-1  | All git commands will error until this is rectified.
+retraining-1  | 
+retraining-1  | This initial message can be silenced or aggravated in the future by setting the
+retraining-1  | $GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+retraining-1  |     - quiet|q|silence|s|silent|none|n|0: for no message or exception
+retraining-1  |     - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+retraining-1  |     - error|e|exception|raise|r|2: for a raised exception
+retraining-1  | 
+retraining-1  | Example:
+retraining-1  |     export GIT_PYTHON_REFRESH=quiet
+retraining-1  | 
+retraining-1  | Registered model 'fd001-failure-30-xgboost' already exists. Creating a new version of this model...
+retraining-1  | 2026/12/02 03:02:01 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: fd001-failure-30-xgboost, version 2
+retraining-1  | Created version '2' of model 'fd001-failure-30-xgboost'.
+retraining-1  | ≡ƒÅâ View run Retraining - fd003_retraining at: http://mlflow:5000/#/experiments/1/runs/08553b982ab847cba85abff68dca791f
+retraining-1  | ≡ƒº¬ View experiment at: http://mlflow:5000/#/experiments/1
+retraining-1  | {
+retraining-1  |   "candidate_version": "2",
+retraining-1  |   "previous_champion": "1",
+retraining-1  |   "champion_f1": 0.9032620922384702,
+retraining-1  |   "candidate_f1": 0.9488517745302714,
+retraining-1  |   "champion_recall": 0.8634408602150537,
+retraining-1  |   "candidate_recall": 0.9774193548387097,
+retraining-1  |   "promoted": true
+retraining-1  | }
+retraining-1  | 2026-12-02 03:02:02,193 | INFO | Model version 2 promoted.
+retraining-1  | 2026-12-02 03:03:02,205 | INFO | No new labelled engine data available.
+retraining-1  | 2026-12-02 03:04:02,229 | INFO | No new labelled engine data available.
+retraining-1  | 2026-12-02 03:05:02,242 | INFO | No new labelled engine data available.
+retraining-1  | 2026-12-02 03:06:02,266 | INFO | No new labelled engine data available.
+retraining-1  | 2026-12-02 03:07:02,279 | INFO | No new labelled engine data available.
+retraining-1  | 2026-12-02 03:08:02,300 | INFO | No new labelled engine data available.
