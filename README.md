@@ -477,7 +477,7 @@ The contents of `runtime/` are preserved when the Docker services are stopped or
 - [x] Milestone 2: advanced analysis and feature engineering
 - [x] Milestone 3: model development and optimisation
 - [x] Milestone 4: FastAPI service, Streamlit dashboard, MLflow tracking, Docker, monitoring and retraining
-- [ ] Milestone 5: final report and presentation (`reports/`)
+- [x] Milestone 5: final report and presentation (`reports/`)
 
 ## Data citation
 
