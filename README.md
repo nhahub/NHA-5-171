@@ -451,6 +451,7 @@ prediction API validation, model integration, monitoring and retraining logic.
 - [Model Evaluation Report](reports/3.Model_Evaluation_Report.pdf)
 - [MLOps Report](reports/4.MLOps_Report.pdf)
 - [Final Report](reports/Team171_Final_Report.pdf)
+- [Final Presentation](reports/Team171_Final_Presentation.pdf)
 
 ## Stopping the application
 
