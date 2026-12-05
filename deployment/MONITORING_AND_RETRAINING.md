@@ -300,3 +300,44 @@ Historical FD001 observations must not be presented as newly collected industria
 Detected sensor drift does not automatically trigger retraining. New validated and labelled engine histories are required.
 
 The implementation provides operational monitoring and a controlled model update mechanism, while real-world performance validation remains dependent on additional confirmed failure data.
+
+## 15. Additional FD001 Evaluation and Future Retraining Safeguard
+
+### 15.1 Post-Retraining Performance Evaluation
+
+Following the FD003 retraining experiment, an additional evaluation compared the original champion (version 1) with the promoted classifier (version 2) on FD001 data.
+
+| FD001 Evaluation | V1 F1 | V2 F1 | V1 Recall | V2 Recall |
+|---|---:|---:|---:|---:|
+| Original validation (20 engines) | 0.9349 | 0.9257 | 0.9500 | 0.9548 |
+| Official test (100 engines) | 0.9412 | 0.9804 | 0.9600 | 1.0000 |
+| Recorded sensor replay | 0.8321 | 0.8679 | 0.8434 | 0.9006 |
+
+Version 2 showed a small decrease in FD001 validation F1 (0.0092), while validation recall improved. It also achieved higher F1 and recall on the official FD001 test set and recorded sensor replay.
+
+These results provide evidence that version 2 did not suffer broad performance degradation on the evaluated FD001 data. However, they do not guarantee performance on future engines. The official test results were examined after promotion for diagnostic purposes and were not used in the promotion decision.
+
+### 15.2 Experimental Non-Regression Safeguard
+
+The existing automated promotion gate evaluates the champion and candidate on held-out FD003 engines but does not explicitly protect performance on the original FD001 distribution.
+
+To investigate this limitation, an additional non-regression condition was implemented and tested in an isolated CLEAN_TEST_GATE environment.
+
+The experimental condition required:
+- FD003 improvement according to the existing promotion criteria.
+- FD001 validation recall no lower than the current champion.
+- FD001 validation F1 decrease no greater than 0.01 in absolute terms.
+
+The isolated retraining experiment successfully executed with the additional condition.
+
+However, the 0.01 tolerance was selected after observing the performance difference between versions 1 and 2. Therefore, the experiment demonstrates technical feasibility but does not independently validate this tolerance for future retraining scenarios.
+
+**This experimental safeguard was not merged into the submitted implementation.**
+
+### 15.3 Proposed Future Improvement
+
+Future work should introduce a validated FD001 non-regression check alongside the existing FD003 improvement criteria.
+
+The acceptable performance margin should be established using repeated engine-grouped validation experiments and operational requirements, rather than selected from a single observed model comparison.
+
+This would provide stronger protection against degradation on previously learned operating conditions while allowing beneficial model updates.
