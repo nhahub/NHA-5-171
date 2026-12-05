@@ -121,7 +121,7 @@ Run the following commands from the project root.
 | Service | Address |
 |---|---|
 | Streamlit dashboard | http://localhost:8501 |
-| FastAPI interactive documentation | http://localhost:8000/deployment |
+| FastAPI interactive documentation | http://localhost:8000/docs |
 | FastAPI health check | http://localhost:8000/health |
 | MLflow experiment tracking and model registry | http://localhost:5000 |
 | Automated retraining scheduler | Internal Docker service |
@@ -291,7 +291,7 @@ FastAPI provides the following endpoints:
 |---|---|---|
 | GET | `/health` | API and model status |
 | POST | `/predict` | Predict failure risk and remaining useful life from engine sensor history |
-| GET | `/deployment` | Interactive API documentation |
+| GET | `/docs` | Interactive API documentation |
 
 **Deployment and API Health Verification:**
 ![Docker Services and Health Check](reports/demo/terminal_docker_stats_and_health.png)
